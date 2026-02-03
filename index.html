@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>Mini Car Dodge</title>
+  <title>Mini Car Traffic Dodge</title>
   <style>
     :root{
       --bg1:#0b1220;
@@ -13,8 +13,8 @@
       --muted:#a8b3cc;
       --accent:#22c55e;
       --danger:#ef4444;
+      --road:#0b1b33;
     }
-
     *{ box-sizing:border-box; }
     body{
       margin:0;
@@ -27,52 +27,19 @@
       overflow:hidden;
       padding:16px;
     }
-
-    .wrap{
-      width:min(860px, 96vw);
-      display:grid;
-      gap:12px;
-      grid-template-columns: 1fr;
-    }
-
+    .wrap{ width:min(860px, 96vw); display:grid; gap:12px; }
     .topbar{
-      display:flex;
-      align-items:center;
-      justify-content:space-between;
-      gap:10px;
-      flex-wrap:wrap;
+      display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
       background: var(--card);
       border: 1px solid rgba(255,255,255,.10);
       border-radius: 16px;
       padding: 10px 12px;
       backdrop-filter: blur(10px);
     }
-
-    .title{
-      display:flex;
-      align-items:baseline;
-      gap:10px;
-      flex-wrap:wrap;
-    }
-    .title h1{
-      margin:0;
-      font-size: 18px;
-      font-weight: 1000;
-      letter-spacing:.2px;
-    }
-    .title span{
-      color:var(--muted);
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .stats{
-      display:flex;
-      gap:10px;
-      align-items:center;
-      flex-wrap:wrap;
-      justify-content:flex-end;
-    }
+    .title{ display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; }
+    .title h1{ margin:0; font-size:18px; font-weight:1000; }
+    .title span{ color:var(--muted); font-size:13px; font-weight:700; }
+    .stats{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:flex-end; }
     .pill{
       background: rgba(255,255,255,.08);
       border: 1px solid rgba(255,255,255,.10);
@@ -80,21 +47,12 @@
       border-radius: 999px;
       font-weight: 900;
       font-size: 13px;
-      color: var(--text);
-      display:flex;
-      gap:8px;
-      align-items:center;
+      display:flex; gap:8px; align-items:center;
     }
-    .pill b{ color:white; }
     .btn{
-      border:none;
-      background: var(--accent);
-      color:#03110a;
-      font-weight: 1000;
-      padding: 9px 12px;
-      border-radius: 12px;
-      cursor:pointer;
-      box-shadow: 0 10px 20px rgba(34,197,94,.25);
+      border:none; background: var(--accent); color:#03110a;
+      font-weight: 1000; padding: 9px 12px; border-radius: 12px;
+      cursor:pointer; box-shadow: 0 10px 20px rgba(34,197,94,.25);
     }
     .btn:active{ transform: scale(.99); }
 
@@ -108,7 +66,6 @@
       position:relative;
       overflow:hidden;
     }
-
     canvas{
       width: min(520px, 94vw);
       height: auto;
@@ -119,23 +76,13 @@
       border: 1px solid rgba(255,255,255,.10);
       box-shadow: 0 18px 50px rgba(0,0,0,.35);
     }
-
-    .help{
-      color: var(--muted);
-      font-size: 13px;
-      text-align:center;
-      line-height:1.35;
-      margin-top: 10px;
-    }
+    .help{ color: var(--muted); font-size: 13px; text-align:center; line-height:1.35; margin-top: 10px; }
 
     .overlay{
-      position:absolute;
-      inset:0;
-      display:none;
-      place-items:center;
+      position:absolute; inset:0;
+      display:none; place-items:center;
       background: rgba(0,0,0,.55);
-      z-index:5;
-      padding:14px;
+      z-index:5; padding:14px;
     }
     .overlay.show{ display:grid; }
     .modal{
@@ -148,46 +95,24 @@
       backdrop-filter: blur(10px);
       box-shadow: 0 20px 60px rgba(0,0,0,.45);
     }
-    .modal h2{
-      margin: 6px 0 8px;
-      font-size: 26px;
-      font-weight: 1000;
-    }
-    .modal p{
-      margin: 0 0 10px;
-      color: var(--muted);
-      font-weight: 700;
-    }
-    .modal .row{
-      display:flex;
-      gap:10px;
-      justify-content:center;
-      flex-wrap:wrap;
-      margin-top: 10px;
-    }
+    .modal h2{ margin: 6px 0 8px; font-size: 26px; font-weight: 1000; }
+    .modal p{ margin: 0 0 10px; color: var(--muted); font-weight: 700; }
+    .modal .row{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top: 10px; }
     .btn2{
-      border:none;
-      padding: 10px 12px;
-      border-radius: 14px;
-      font-weight: 1000;
-      cursor:pointer;
+      border:none; padding: 10px 12px; border-radius: 14px; font-weight: 1000; cursor:pointer;
       background: rgba(255,255,255,.12);
       border: 1px solid rgba(255,255,255,.16);
       color: white;
     }
-    .btn2.primary{
-      background: var(--accent);
-      color:#03110a;
-      border:none;
-    }
+    .btn2.primary{ background: var(--accent); color:#03110a; border:none; }
   </style>
 </head>
 <body>
   <div class="wrap">
     <div class="topbar">
       <div class="title">
-        <h1>Mini Car Dodge 🚗</h1>
-        <span>WASD / Arrow keys • Space = boost</span>
+        <h1>Mini Traffic Dodge 🚗</h1>
+        <span>Arrow keys / A D • Space = boost • R = restart</span>
       </div>
       <div class="stats">
         <div class="pill">Score: <b id="score">0</b></div>
@@ -201,7 +126,7 @@
 
       <div class="overlay" id="overlay">
         <div class="modal">
-          <h2 id="overTitle">Game Over 💥</h2>
+          <h2>Game Over 💥</h2>
           <p id="overText">You crashed. Run it back.</p>
           <div class="row">
             <button class="btn2 primary" id="playAgain">Play again</button>
@@ -212,8 +137,7 @@
     </div>
 
     <div class="help">
-      Dodge the cars, stay on the road. The longer you survive, the faster it gets.<br/>
-      Tip: Space boost helps you slide quicker (but it’s harder to control).
+      Now it’s real traffic: cars don’t overlap, some change lanes, and camping the middle won’t always save you.
     </div>
   </div>
 
@@ -221,20 +145,17 @@
 (() => {
   const canvas = document.getElementById("game");
   const ctx = canvas.getContext("2d");
-
   const scoreEl = document.getElementById("score");
   const bestEl  = document.getElementById("best");
   const restartBtn = document.getElementById("restartBtn");
-
   const overlay = document.getElementById("overlay");
   const playAgain = document.getElementById("playAgain");
   const closeOverlay = document.getElementById("closeOverlay");
+  const overText = document.getElementById("overText");
 
-  // --- Game constants ---
-  const W = canvas.width;
-  const H = canvas.height;
+  const W = canvas.width, H = canvas.height;
 
-  const ROAD_MARGIN = 56; // side grass
+  const ROAD_MARGIN = 56;
   const ROAD_LEFT = ROAD_MARGIN;
   const ROAD_RIGHT = W - ROAD_MARGIN;
   const ROAD_WIDTH = ROAD_RIGHT - ROAD_LEFT;
@@ -242,89 +163,163 @@
   const LANES = 3;
   const LANE_W = ROAD_WIDTH / LANES;
 
-  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
-  const rnd = (a,b)=> Math.random()*(b-a)+a;
+  const clamp = (n,a,b)=>Math.max(a,Math.min(b,n));
+  const rnd = (a,b)=>Math.random()*(b-a)+a;
 
-  // --- Storage for best score ---
-  const BEST_KEY = "mini_car_best_v1";
+  const BEST_KEY = "mini_traffic_best_v1";
   let best = Number(localStorage.getItem(BEST_KEY) || 0);
   bestEl.textContent = best;
 
-  // --- Input ---
+  // Input
   const keys = new Set();
-  window.addEventListener("keydown", (e) => {
+  window.addEventListener("keydown",(e)=>{
     const k = e.key.toLowerCase();
-    if (["arrowleft","arrowright","arrowup","arrowdown","a","d","w","s"," ","spacebar"].includes(k)) e.preventDefault();
-    keys.add(k === " " ? "space" : k);
-    if (k === "r") reset();
-  }, {passive:false});
-
-  window.addEventListener("keyup", (e) => {
+    if (["arrowleft","arrowright","a","d"," ","spacebar"].includes(k)) e.preventDefault();
+    keys.add(k===" " ? "space" : k);
+    if (k==="r") reset();
+  },{passive:false});
+  window.addEventListener("keyup",(e)=>{
     const k = e.key.toLowerCase();
-    keys.delete(k === " " ? "space" : k);
+    keys.delete(k===" " ? "space" : k);
   });
 
-  // --- Entities ---
+  function laneCenter(l){ return ROAD_LEFT + LANE_W*(l+0.5); }
+
+  // Player
   const player = {
-    w: 34,
-    h: 58,
-    x: W/2,
-    y: H - 110,
+    w: 34, h: 58,
+    x: W/2, y: H-110,
     vx: 0,
-    speed: 5.2
+    baseSpeed: 5.2
   };
 
-  function laneCenter(laneIndex){
-    return ROAD_LEFT + LANE_W * (laneIndex + 0.5);
+  // Road stripes
+  let stripes = [];
+  function initStripes(){
+    stripes = [];
+    for(let i=0;i<18;i++) stripes.push({y:i*60,h:32});
   }
 
-  function makeEnemy() {
-    const lane = Math.floor(rnd(0, LANES));
-    const carW = rnd(30, 38);
-    const carH = rnd(52, 64);
+  // Enemies (traffic)
+  // We spawn per-lane with spacing so it looks like real traffic
+  let enemies = [];
+  const TRAFFIC_COUNT = 10;
+
+  function makeEnemy(lane, y){
+    const w = rnd(30, 38);
+    const h = rnd(54, 66);
     return {
       lane,
-      w: carW,
-      h: carH,
+      targetLane: lane,
       x: laneCenter(lane),
-      y: -carH - rnd(0, 260),
-      vy: 3.2
+      y,
+      w, h,
+      vy: rnd(2.0, 4.0),
+      color: "#ef4444",
+      laneChangeCooldown: rnd(80, 180) // frames before it can consider changing again
     };
   }
 
-  let enemies = [];
-  let stripes = [];
+  function seedTraffic(){
+    enemies = [];
+    // fill each lane with spaced cars
+    const perLane = Math.ceil(TRAFFIC_COUNT / LANES);
+    for(let lane=0; lane<LANES; lane++){
+      let y = -rnd(80, 180);
+      for(let i=0;i<perLane;i++){
+        enemies.push(makeEnemy(lane, y));
+        y -= rnd(160, 280);
+      }
+    }
+    enemies = enemies.slice(0, TRAFFIC_COUNT);
+  }
+
+  // Prevent overlap by pushing cars apart in each lane
+  function resolveLaneSpacing(){
+    // group by lane
+    for(let lane=0; lane<LANES; lane++){
+      const cars = enemies.filter(e => e.lane === lane).sort((a,b)=>a.y-b.y); // top to bottom
+      for(let i=1;i<cars.length;i++){
+        const prev = cars[i-1];
+        const cur  = cars[i];
+        const minGap = 26;
+        const needed = (prev.y + prev.h/2 + minGap + cur.h/2) - cur.y;
+        if (needed > 0){
+          cur.y += needed; // push down so they don't overlap
+          // also slow a bit to look natural
+          cur.vy = Math.max(1.6, cur.vy - 0.06);
+        } else {
+          // ease back toward normal speed
+          cur.vy = Math.min(cur.vy + 0.01, 4.6);
+        }
+      }
+    }
+  }
+
+  // Lane change logic (simple & fun)
+  function laneHasSpace(targetLane, y, h){
+    const buffer = 30;
+    for(const e of enemies){
+      if(e.lane !== targetLane) continue;
+      const dy = Math.abs(e.y - y);
+      if (dy < (e.h/2 + h/2 + buffer)) return false;
+    }
+    return true;
+  }
+
+  function maybeChangeLane(e){
+    if (e.laneChangeCooldown > 0) { e.laneChangeCooldown--; return; }
+
+    // Sometimes change lane, more likely if player is in same lane and close
+    const playerLane = Math.floor((player.x - ROAD_LEFT) / LANE_W);
+    const closeToPlayer = Math.abs(e.y - player.y) < 320;
+
+    let chance = 0.015; // base chance
+    if (closeToPlayer && e.lane === playerLane) chance = 0.06; // makes camping less safe
+
+    if (Math.random() > chance) return;
+
+    const options = [];
+    if (e.lane > 0) options.push(e.lane - 1);
+    if (e.lane < LANES-1) options.push(e.lane + 1);
+
+    // pick a lane that has space
+    const shuffled = options.sort(()=>Math.random()-0.5);
+    for(const nl of shuffled){
+      if (laneHasSpace(nl, e.y, e.h)){
+        e.targetLane = nl;
+        e.laneChangeCooldown = rnd(110, 220);
+        break;
+      }
+    }
+  }
+
+  // State
   let t = 0;
   let running = true;
   let score = 0;
   let speedScale = 1;
 
-  function reset() {
+  function reset(){
     overlay.classList.remove("show");
     running = true;
     score = 0;
-    speedScale = 1;
     t = 0;
+    speedScale = 1;
+    scoreEl.textContent = "0";
 
     player.x = W/2;
-    player.y = H - 110;
     player.vx = 0;
 
-    enemies = [];
-    for (let i = 0; i < 6; i++) enemies.push(makeEnemy());
-
-    stripes = [];
-    for (let i = 0; i < 18; i++){
-      stripes.push({ x: W/2, y: i*60, h: 32 });
-    }
-
-    scoreEl.textContent = "0";
+    initStripes();
+    seedTraffic();
   }
 
-  function endGame() {
+  function endGame(){
     running = false;
     overlay.classList.add("show");
-    if (score > best) {
+    overText.textContent = "You crashed. Run it back.";
+    if(score > best){
       best = score;
       localStorage.setItem(BEST_KEY, String(best));
       bestEl.textContent = best;
@@ -335,9 +330,9 @@
   playAgain.addEventListener("click", reset);
   closeOverlay.addEventListener("click", ()=> overlay.classList.remove("show"));
 
-  // --- Drawing helpers ---
-  function drawRoad() {
-    // grass sides
+  // Drawing
+  function drawRoad(){
+    // background
     ctx.fillStyle = "#06111f";
     ctx.fillRect(0,0,W,H);
 
@@ -345,7 +340,7 @@
     ctx.fillStyle = "#0b1b33";
     ctx.fillRect(ROAD_LEFT, 0, ROAD_WIDTH, H);
 
-    // road edge lines
+    // edges
     ctx.strokeStyle = "rgba(255,255,255,.25)";
     ctx.lineWidth = 3;
     ctx.beginPath();
@@ -356,118 +351,124 @@
     // lane lines
     ctx.strokeStyle = "rgba(255,255,255,.12)";
     ctx.lineWidth = 2;
-    for (let i=1;i<LANES;i++){
-      const x = ROAD_LEFT + LANE_W * i;
-      ctx.beginPath();
-      ctx.moveTo(x, 0); ctx.lineTo(x, H);
-      ctx.stroke();
+    for(let i=1;i<LANES;i++){
+      const x = ROAD_LEFT + LANE_W*i;
+      ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke();
     }
 
-    // center stripes
+    // center stripes (scroll)
     ctx.fillStyle = "rgba(255,255,255,.22)";
-    for (const s of stripes){
+    for(const s of stripes){
       ctx.fillRect(W/2 - 5, s.y, 10, s.h);
     }
-
-    // glow vignette
-    const grad = ctx.createRadialGradient(W/2, H*0.35, 80, W/2, H*0.35, 520);
-    grad.addColorStop(0, "rgba(80,160,255,.08)");
-    grad.addColorStop(1, "rgba(0,0,0,.0)");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0,0,W,H);
   }
 
   function drawCar(x,y,w,h,color,accent){
-    // body
     ctx.fillStyle = color;
     ctx.fillRect(x - w/2, y - h/2, w, h);
 
-    // windshield stripe
     ctx.fillStyle = accent;
     ctx.fillRect(x - w/2 + 5, y - h/2 + 10, w - 10, 10);
 
-    // wheels
     ctx.fillStyle = "rgba(0,0,0,.55)";
     ctx.fillRect(x - w/2 - 4, y - h/2 + 10, 6, 12);
     ctx.fillRect(x + w/2 - 2, y - h/2 + 10, 6, 12);
     ctx.fillRect(x - w/2 - 4, y + h/2 - 22, 6, 12);
     ctx.fillRect(x + w/2 - 2, y + h/2 - 22, 6, 12);
 
-    // highlight
     ctx.fillStyle = "rgba(255,255,255,.12)";
     ctx.fillRect(x - w/2 + 4, y - h/2 + 4, 6, h - 8);
   }
 
-  function collide(a, b){
-    const ax1 = a.x - a.w/2, ax2 = a.x + a.w/2;
-    const ay1 = a.y - a.h/2, ay2 = a.y + a.h/2;
-    const bx1 = b.x - b.w/2, bx2 = b.x + b.w/2;
-    const by1 = b.y - b.h/2, by2 = b.y + b.h/2;
-    return ax1 < bx2 && ax2 > bx1 && ay1 < by2 && ay2 > by1;
+  function collide(a,b){
+    const ax1=a.x-a.w/2, ax2=a.x+a.w/2;
+    const ay1=a.y-a.h/2, ay2=a.y+a.h/2;
+    const bx1=b.x-b.w/2, bx2=b.x+b.w/2;
+    const by1=b.y-b.h/2, by2=b.y+b.h/2;
+    return ax1<bx2 && ax2>bx1 && ay1<by2 && ay2>by1;
   }
 
-  // --- Game loop ---
-  function step() {
+  // Loop
+  function step(){
     requestAnimationFrame(step);
+    t++;
 
-    // time
-    t += 1;
+    // ramp speed
+    speedScale = 1 + Math.min(2.4, t/2400);
+    const scroll = 5.0 * speedScale;
 
-    // difficulty ramp
-    speedScale = 1 + Math.min(2.2, t / 2400); // ramps up slowly
-    const baseScroll = 5.0 * speedScale;
-
-    // update stripes
-    for (const s of stripes){
-      s.y += baseScroll;
-      if (s.y > H + 40) s.y = -80;
+    // stripes
+    for(const s of stripes){
+      s.y += scroll;
+      if(s.y > H + 40) s.y = -80;
     }
 
-    // controls
-    const left  = keys.has("arrowleft") || keys.has("a");
+    // player movement
+    const left = keys.has("arrowleft") || keys.has("a");
     const right = keys.has("arrowright") || keys.has("d");
     const boost = keys.has("space");
 
-    const target = (right ? 1 : 0) - (left ? 1 : 0);
+    const target = (right?1:0) - (left?1:0);
     const accel = boost ? 0.35 : 0.26;
-    const maxSpeed = boost ? 9.2 : player.speed;
+    const maxSpeed = boost ? 9.2 : player.baseSpeed;
 
-    player.vx += target * accel;
-    player.vx *= 0.86; // friction
+    player.vx += target*accel;
+    player.vx *= 0.86;
     player.vx = clamp(player.vx, -maxSpeed, maxSpeed);
     player.x += player.vx;
 
-    // keep player on road
     const halfW = player.w/2;
     player.x = clamp(player.x, ROAD_LEFT + halfW + 6, ROAD_RIGHT - halfW - 6);
 
-    // update enemies
-    const enemySpeed = 3.0 * speedScale;
-    for (const e of enemies){
-      e.y += (enemySpeed + e.vy);
+    // enemies update
+    const baseEnemy = 3.0 * speedScale;
+    for(const e of enemies){
+      // chance to change lanes (makes it feel alive)
+      if (running) maybeChangeLane(e);
 
-      // slight lane wiggle (tiny)
-      e.x = laneCenter(e.lane) + Math.sin((e.y + e.lane*80) * 0.02) * 2;
+      // slide toward target lane
+      const targetX = laneCenter(e.targetLane);
+      e.x += (targetX - e.x) * 0.06;
 
-      // recycle if off-screen
-      if (e.y > H + 120){
-        e.lane = Math.floor(rnd(0, LANES));
-        e.x = laneCenter(e.lane);
-        e.y = -e.h - rnd(60, 320);
-        e.vy = rnd(2.2, 4.2);
+      // when close enough, finalize lane
+      if (Math.abs(targetX - e.x) < 1.2) {
+        e.lane = e.targetLane;
+        e.x = targetX;
+      }
+
+      e.y += baseEnemy + e.vy;
+
+      // recycle
+      if(e.y > H + 140){
+        // respawn above, pick lane with space
+        let laneTry = Math.floor(rnd(0,LANES));
+        for(let tries=0; tries<6; tries++){
+          const ok = laneHasSpace(laneTry, -rnd(120, 320), e.h);
+          if(ok) break;
+          laneTry = Math.floor(rnd(0,LANES));
+        }
+        e.lane = laneTry;
+        e.targetLane = laneTry;
+        e.x = laneCenter(laneTry);
+        e.y = -e.h - rnd(140, 320);
+        e.vy = rnd(2.0, 4.2);
+        e.laneChangeCooldown = rnd(90, 200);
       }
     }
 
-    // scoring
-    if (running && t % 8 === 0) {
-      score += 1;
+    // keep traffic from overlapping
+    resolveLaneSpacing();
+
+    // score
+    if(running && t % 8 === 0){
+      score++;
       scoreEl.textContent = score;
     }
 
-    // collision
-    if (running){
-      for (const e of enemies){
-        if (collide(player, e)){
+    // collision player vs any car
+    if(running){
+      for(const e of enemies){
+        if(collide(player,e)){
           endGame();
           break;
         }
@@ -477,25 +478,24 @@
     // draw
     drawRoad();
 
-    // enemies
-    for (const e of enemies){
+    // draw enemies
+    for(const e of enemies){
       drawCar(e.x, e.y, e.w, e.h, "#ef4444", "rgba(255,255,255,.14)");
     }
 
-    // player car
+    // draw player
     const glow = boost ? "rgba(34,197,94,.35)" : "rgba(59,130,246,.25)";
     ctx.shadowColor = glow;
     ctx.shadowBlur = 18;
     drawCar(player.x, player.y, player.w, player.h, "#22c55e", "rgba(0,0,0,.18)");
     ctx.shadowBlur = 0;
 
-    // HUD on canvas
+    // tiny HUD
     ctx.fillStyle = "rgba(255,255,255,.6)";
     ctx.font = "700 12px system-ui, -apple-system, Segoe UI, Roboto, Arial";
-    ctx.fillText("Stay on the road • R = restart", 14, 22);
+    ctx.fillText("Traffic mode • cars may change lanes", 14, 22);
 
-    if (!running){
-      // darken slightly behind overlay
+    if(!running){
       ctx.fillStyle = "rgba(0,0,0,.25)";
       ctx.fillRect(0,0,W,H);
     }
