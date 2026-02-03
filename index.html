@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Mini Car Dodge</title>
+  <style>
+    :root{
+      --bg1:#0b1220;
+      --bg2:#111b2e;
+      --card: rgba(255,255,255,.08);
+      --text: #e8eefc;
+      --muted:#a8b3cc;
+      --accent:#22c55e;
+      --danger:#ef4444;
+    }
+
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      background: radial-gradient(circle at top, var(--bg2), var(--bg1));
+      color:var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      overflow:hidden;
+      padding:16px;
+    }
+
+    .wrap{
+      width:min(860px, 96vw);
+      display:grid;
+      gap:12px;
+      grid-template-columns: 1fr;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 16px;
+      padding: 10px 12px;
+      backdrop-filter: blur(10px);
+    }
+
+    .title{
+      display:flex;
+      align-items:baseline;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .title h1{
+      margin:0;
+      font-size: 18px;
+      font-weight: 1000;
+      letter-spacing:.2px;
+    }
+    .title span{
+      color:var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .stats{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .pill{
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.10);
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-weight: 900;
+      font-size: 13px;
+      color: var(--text);
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    .pill b{ color:white; }
+    .btn{
+      border:none;
+      background: var(--accent);
+      color:#03110a;
+      font-weight: 1000;
+      padding: 9px 12px;
+      border-radius: 12px;
+      cursor:pointer;
+      box-shadow: 0 10px 20px rgba(34,197,94,.25);
+    }
+    .btn:active{ transform: scale(.99); }
+
+    .panel{
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: 18px;
+      padding: 12px;
+      display:grid;
+      place-items:center;
+      position:relative;
+      overflow:hidden;
+    }
+
+    canvas{
+      width: min(520px, 94vw);
+      height: auto;
+      max-height: 78vh;
+      display:block;
+      border-radius: 14px;
+      background: linear-gradient(#0a1020, #060a14);
+      border: 1px solid rgba(255,255,255,.10);
+      box-shadow: 0 18px 50px rgba(0,0,0,.35);
+    }
+
+    .help{
+      color: var(--muted);
+      font-size: 13px;
+      text-align:center;
+      line-height:1.35;
+      margin-top: 10px;
+    }
+
+    .overlay{
+      position:absolute;
+      inset:0;
+      display:none;
+      place-items:center;
+      background: rgba(0,0,0,.55);
+      z-index:5;
+      padding:14px;
+    }
+    .overlay.show{ display:grid; }
+    .modal{
+      width:min(520px, 92vw);
+      background: rgba(255,255,255,.10);
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 18px;
+      padding: 16px;
+      text-align:center;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 20px 60px rgba(0,0,0,.45);
+    }
+    .modal h2{
+      margin: 6px 0 8px;
+      font-size: 26px;
+      font-weight: 1000;
+    }
+    .modal p{
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .modal .row{
+      display:flex;
+      gap:10px;
+      justify-content:center;
+      flex-wrap:wrap;
+      margin-top: 10px;
+    }
+    .btn2{
+      border:none;
+      padding: 10px 12px;
+      border-radius: 14px;
+      font-weight: 1000;
+      cursor:pointer;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.16);
+      color: white;
+    }
+    .btn2.primary{
+      background: var(--accent);
+      color:#03110a;
+      border:none;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="title">
+        <h1>Mini Car Dodge 🚗</h1>
+        <span>WASD / Arrow keys • Space = boost</span>
+      </div>
+      <div class="stats">
+        <div class="pill">Score: <b id="score">0</b></div>
+        <div class="pill">Best: <b id="best">0</b></div>
+        <button class="btn" id="restartBtn">Restart</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <canvas id="game" width="420" height="740"></canvas>
+
+      <div class="overlay" id="overlay">
+        <div class="modal">
+          <h2 id="overTitle">Game Over 💥</h2>
+          <p id="overText">You crashed. Run it back.</p>
+          <div class="row">
+            <button class="btn2 primary" id="playAgain">Play again</button>
+            <button class="btn2" id="closeOverlay">Close</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="help">
+      Dodge the cars, stay on the road. The longer you survive, the faster it gets.<br/>
+      Tip: Space boost helps you slide quicker (but it’s harder to control).
+    </div>
+  </div>
+
+<script>
+(() => {
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+
+  const scoreEl = document.getElementById("score");
+  const bestEl  = document.getElementById("best");
+  const restartBtn = document.getElementById("restartBtn");
+
+  const overlay = document.getElementById("overlay");
+  const playAgain = document.getElementById("playAgain");
+  const closeOverlay = document.getElementById("closeOverlay");
+
+  // --- Game constants ---
+  const W = canvas.width;
+  const H = canvas.height;
+
+  const ROAD_MARGIN = 56; // side grass
+  const ROAD_LEFT = ROAD_MARGIN;
+  const ROAD_RIGHT = W - ROAD_MARGIN;
+  const ROAD_WIDTH = ROAD_RIGHT - ROAD_LEFT;
+
+  const LANES = 3;
+  const LANE_W = ROAD_WIDTH / LANES;
+
+  const clamp = (n, a, b) => Math.max(a, Math.min(b, n));
+  const rnd = (a,b)=> Math.random()*(b-a)+a;
+
+  // --- Storage for best score ---
+  const BEST_KEY = "mini_car_best_v1";
+  let best = Number(localStorage.getItem(BEST_KEY) || 0);
+  bestEl.textContent = best;
+
+  // --- Input ---
+  const keys = new Set();
+  window.addEventListener("keydown", (e) => {
+    const k = e.key.toLowerCase();
+    if (["arrowleft","arrowright","arrowup","arrowdown","a","d","w","s"," ","spacebar"].includes(k)) e.preventDefault();
+    keys.add(k === " " ? "space" : k);
+    if (k === "r") reset();
+  }, {passive:false});
+
+  window.addEventListener("keyup", (e) => {
+    const k = e.key.toLowerCase();
+    keys.delete(k === " " ? "space" : k);
+  });
+
+  // --- Entities ---
+  const player = {
+    w: 34,
+    h: 58,
+    x: W/2,
+    y: H - 110,
+    vx: 0,
+    speed: 5.2
+  };
+
+  function laneCenter(laneIndex){
+    return ROAD_LEFT + LANE_W * (laneIndex + 0.5);
+  }
+
+  function makeEnemy() {
+    const lane = Math.floor(rnd(0, LANES));
+    const carW = rnd(30, 38);
+    const carH = rnd(52, 64);
+    return {
+      lane,
+      w: carW,
+      h: carH,
+      x: laneCenter(lane),
+      y: -carH - rnd(0, 260),
+      vy: 3.2
+    };
+  }
+
+  let enemies = [];
+  let stripes = [];
+  let t = 0;
+  let running = true;
+  let score = 0;
+  let speedScale = 1;
+
+  function reset() {
+    overlay.classList.remove("show");
+    running = true;
+    score = 0;
+    speedScale = 1;
+    t = 0;
+
+    player.x = W/2;
+    player.y = H - 110;
+    player.vx = 0;
+
+    enemies = [];
+    for (let i = 0; i < 6; i++) enemies.push(makeEnemy());
+
+    stripes = [];
+    for (let i = 0; i < 18; i++){
+      stripes.push({ x: W/2, y: i*60, h: 32 });
+    }
+
+    scoreEl.textContent = "0";
+  }
+
+  function endGame() {
+    running = false;
+    overlay.classList.add("show");
+    if (score > best) {
+      best = score;
+      localStorage.setItem(BEST_KEY, String(best));
+      bestEl.textContent = best;
+    }
+  }
+
+  restartBtn.addEventListener("click", reset);
+  playAgain.addEventListener("click", reset);
+  closeOverlay.addEventListener("click", ()=> overlay.classList.remove("show"));
+
+  // --- Drawing helpers ---
+  function drawRoad() {
+    // grass sides
+    ctx.fillStyle = "#06111f";
+    ctx.fillRect(0,0,W,H);
+
+    // road
+    ctx.fillStyle = "#0b1b33";
+    ctx.fillRect(ROAD_LEFT, 0, ROAD_WIDTH, H);
+
+    // road edge lines
+    ctx.strokeStyle = "rgba(255,255,255,.25)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(ROAD_LEFT, 0); ctx.lineTo(ROAD_LEFT, H);
+    ctx.moveTo(ROAD_RIGHT, 0); ctx.lineTo(ROAD_RIGHT, H);
+    ctx.stroke();
+
+    // lane lines
+    ctx.strokeStyle = "rgba(255,255,255,.12)";
+    ctx.lineWidth = 2;
+    for (let i=1;i<LANES;i++){
+      const x = ROAD_LEFT + LANE_W * i;
+      ctx.beginPath();
+      ctx.moveTo(x, 0); ctx.lineTo(x, H);
+      ctx.stroke();
+    }
+
+    // center stripes
+    ctx.fillStyle = "rgba(255,255,255,.22)";
+    for (const s of stripes){
+      ctx.fillRect(W/2 - 5, s.y, 10, s.h);
+    }
+
+    // glow vignette
+    const grad = ctx.createRadialGradient(W/2, H*0.35, 80, W/2, H*0.35, 520);
+    grad.addColorStop(0, "rgba(80,160,255,.08)");
+    grad.addColorStop(1, "rgba(0,0,0,.0)");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0,0,W,H);
+  }
+
+  function drawCar(x,y,w,h,color,accent){
+    // body
+    ctx.fillStyle = color;
+    ctx.fillRect(x - w/2, y - h/2, w, h);
+
+    // windshield stripe
+    ctx.fillStyle = accent;
+    ctx.fillRect(x - w/2 + 5, y - h/2 + 10, w - 10, 10);
+
+    // wheels
+    ctx.fillStyle = "rgba(0,0,0,.55)";
+    ctx.fillRect(x - w/2 - 4, y - h/2 + 10, 6, 12);
+    ctx.fillRect(x + w/2 - 2, y - h/2 + 10, 6, 12);
+    ctx.fillRect(x - w/2 - 4, y + h/2 - 22, 6, 12);
+    ctx.fillRect(x + w/2 - 2, y + h/2 - 22, 6, 12);
+
+    // highlight
+    ctx.fillStyle = "rgba(255,255,255,.12)";
+    ctx.fillRect(x - w/2 + 4, y - h/2 + 4, 6, h - 8);
+  }
+
+  function collide(a, b){
+    const ax1 = a.x - a.w/2, ax2 = a.x + a.w/2;
+    const ay1 = a.y - a.h/2, ay2 = a.y + a.h/2;
+    const bx1 = b.x - b.w/2, bx2 = b.x + b.w/2;
+    const by1 = b.y - b.h/2, by2 = b.y + b.h/2;
+    return ax1 < bx2 && ax2 > bx1 && ay1 < by2 && ay2 > by1;
+  }
+
+  // --- Game loop ---
+  function step() {
+    requestAnimationFrame(step);
+
+    // time
+    t += 1;
+
+    // difficulty ramp
+    speedScale = 1 + Math.min(2.2, t / 2400); // ramps up slowly
+    const baseScroll = 5.0 * speedScale;
+
+    // update stripes
+    for (const s of stripes){
+      s.y += baseScroll;
+      if (s.y > H + 40) s.y = -80;
+    }
+
+    // controls
+    const left  = keys.has("arrowleft") || keys.has("a");
+    const right = keys.has("arrowright") || keys.has("d");
+    const boost = keys.has("space");
+
+    const target = (right ? 1 : 0) - (left ? 1 : 0);
+    const accel = boost ? 0.35 : 0.26;
+    const maxSpeed = boost ? 9.2 : player.speed;
+
+    player.vx += target * accel;
+    player.vx *= 0.86; // friction
+    player.vx = clamp(player.vx, -maxSpeed, maxSpeed);
+    player.x += player.vx;
+
+    // keep player on road
+    const halfW = player.w/2;
+    player.x = clamp(player.x, ROAD_LEFT + halfW + 6, ROAD_RIGHT - halfW - 6);
+
+    // update enemies
+    const enemySpeed = 3.0 * speedScale;
+    for (const e of enemies){
+      e.y += (enemySpeed + e.vy);
+
+      // slight lane wiggle (tiny)
+      e.x = laneCenter(e.lane) + Math.sin((e.y + e.lane*80) * 0.02) * 2;
+
+      // recycle if off-screen
+      if (e.y > H + 120){
+        e.lane = Math.floor(rnd(0, LANES));
+        e.x = laneCenter(e.lane);
+        e.y = -e.h - rnd(60, 320);
+        e.vy = rnd(2.2, 4.2);
+      }
+    }
+
+    // scoring
+    if (running && t % 8 === 0) {
+      score += 1;
+      scoreEl.textContent = score;
+    }
+
+    // collision
+    if (running){
+      for (const e of enemies){
+        if (collide(player, e)){
+          endGame();
+          break;
+        }
+      }
+    }
+
+    // draw
+    drawRoad();
+
+    // enemies
+    for (const e of enemies){
+      drawCar(e.x, e.y, e.w, e.h, "#ef4444", "rgba(255,255,255,.14)");
+    }
+
+    // player car
+    const glow = boost ? "rgba(34,197,94,.35)" : "rgba(59,130,246,.25)";
+    ctx.shadowColor = glow;
+    ctx.shadowBlur = 18;
+    drawCar(player.x, player.y, player.w, player.h, "#22c55e", "rgba(0,0,0,.18)");
+    ctx.shadowBlur = 0;
+
+    // HUD on canvas
+    ctx.fillStyle = "rgba(255,255,255,.6)";
+    ctx.font = "700 12px system-ui, -apple-system, Segoe UI, Roboto, Arial";
+    ctx.fillText("Stay on the road • R = restart", 14, 22);
+
+    if (!running){
+      // darken slightly behind overlay
+      ctx.fillStyle = "rgba(0,0,0,.25)";
+      ctx.fillRect(0,0,W,H);
+    }
+  }
+
+  reset();
+  step();
+})();
+</script>
+</body>
+</html>
